@@ -1,0 +1,19 @@
+Other people's work in GMAccessibility.
+
+The extension contains no third-party libraries. It calls the system's own programming interfaces:
+- Windows: UI Automation, SAPI 5, the registry and user32.
+- macOS and iOS: AppKit / UIKit accessibility, AVFoundation, MediaAccessibility.
+- Android: android.view.accessibility and android.speech.tts.
+- HTML5: ARIA, the Web Speech API and CSS media queries.
+- Linux: libdbus-1, libxcb and libspeechd (speech-dispatcher's client library, LGPL 2.1 or later) are opened at run time
+  when the player's system has them. None of them is part of the extension.
+
+NVDA controller client (NV Access, LGPL 2.1): NOT included. GMAccessibility reaches NVDA without it. If a developer puts
+nvdaControllerClient64.dll (or nvdaControllerClient.dll) beside the game, it is loaded at run time and used too. Whoever
+ships that file must follow its licence: https://github.com/nvaccess/nvda
+
+The glue files marked "Auto-generated" (the code_gen folders, ExtensionCore and the GMAccessibility_API script) were
+made with YoYo Games' extgen tool from source/GMAccessibility_gml/extensions/GMAccessibility/source/spec.gmidl.
+
+Only the demo project: the font fnt_ac_demo was drawn from Noto Sans, Copyright 2022 The Noto Project Authors
+(https://github.com/notofonts/latin-greek-cyrillic), SIL Open Font License 1.1, https://openfontlicense.org

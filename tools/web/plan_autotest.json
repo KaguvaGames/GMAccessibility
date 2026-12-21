@@ -1,0 +1,12 @@
+{
+  "timeout": 300000,
+  "pre": [{"cdp": ["Emulation.setFocusEmulationEnabled", {"enabled": true}]}],
+  "steps": [
+    {"wait": 2500}, {"click": [640, 700]},
+    {"until": "shot tests ", "timeout": 240000}, {"shot": "tests"},
+    {"until": "shot menu ", "timeout": 30000}, {"shot": "menu"},
+    {"until": "shot speech ", "timeout": 30000}, {"shot": "speech"},
+    {"until": "shot settings ", "timeout": 30000}, {"shot": "settings"},
+    {"until": "RESULT=", "timeout": 30000}
+  ]
+}

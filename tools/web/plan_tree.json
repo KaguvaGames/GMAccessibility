@@ -1,0 +1,21 @@
+{
+  "timeout": 280000,
+  "pre": [{"cdp": ["Emulation.setFocusEmulationEnabled", {"enabled": true}]},
+          {"cdp": ["Page.addScriptToEvaluateOnNewDocument", {"source": "new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { const r = m.target.getAttribute && m.target.getAttribute('aria-live'); if (r) console.log('LIVE ' + r + ': ' + n.textContent); }))).observe(document, {subtree: true, childList: true});"}]}],
+  "steps": [
+    {"until": "AC: reader", "timeout": 100000},
+    {"tree": "at the start"},
+    {"eval": "const r = [...document.querySelectorAll('[data-gmaccessibility=elements] > *')].find(n => n.textContent === 'Play').getBoundingClientRect(), c = document.getElementById('canvas').getBoundingClientRect(); [r.x, r.y, r.width, r.height, c.x, c.y, c.width, c.height].map(Math.round).join()"},
+    {"until": "focus Play", "timeout": 100000}, {"wait": 500},
+    {"tree": "Play has the focus"},
+    {"eval": "document.activeElement.textContent"},
+    {"eval": "console.log('AC: --- Enter on Play')"}, {"key": "Enter"},
+    {"eval": "console.log('AC: --- arrow down')"}, {"key": "ArrowDown"},
+    {"eval": "document.activeElement.textContent + ' ' + document.activeElement.getAttribute('aria-label')"},
+    {"eval": "console.log('AC: --- a screen reader presses Music'); document.querySelector('[role=checkbox]').click()"}, {"wait": 300},
+    {"eval": "console.log('AC: --- a screen reader moves the slider'); const s = document.querySelector('input[type=range]'); s.value = 71; s.dispatchEvent(new Event('input'))"}, {"wait": 300},
+    {"eval": "console.log('AC: --- a screen reader moves to Hard'); [...document.querySelectorAll('[role=radio]')].pop().focus()"}, {"wait": 300},
+    {"until": "Volume 80", "timeout": 100000}, {"wait": 500},
+    {"tree": "after it all"}, {"shot": "tree"}
+  ]
+}

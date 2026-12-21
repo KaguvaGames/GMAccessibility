@@ -1,0 +1,334 @@
+[gml_api]
+module GMAccessibility;
+
+// GMAccessibility: screen readers, the player's accessibility settings, the system's own voices, and menus that a screen reader can read.
+//
+//  * Announcements go to the screen reader that is running (Narrator, NVDA, JAWS, VoiceOver, TalkBack, Orca, or any reader of a browser).
+//  * Text to speech uses the system's voices and works without a screen reader.
+//  * Elements describe what the game draws (buttons, sliders...), so a screen reader can move over them, read them and press them.
+//
+// Nothing throws or waits. A value that the platform does not tell is Unknown (-1), which counts as false in an if.
+// Events come through callbacks, on the game's own thread, at the start of a frame.
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+enum AccessibilityError : int32
+{
+    Ok = 0,
+    // This platform (or this version of it) cannot do it
+    Unsupported = -1,
+    // An argument is out of range, or a text is empty or longer than 32768 bytes
+    InvalidArgument = -2,
+    // No screen reader is running, so nobody can read the announcement
+    NoScreenReader = -3,
+    // There is no element with that number
+    NotFound = -4,
+    // The system has no voice, or its speech service did not start
+    NoVoice = -5,
+    // The system refused, or 256 texts are waiting already
+    Failed = -6
+}
+
+// How urgent an announcement is
+[global, bind = typed_gml]
+enum AccessibilityPriority : int32
+{
+    // After what the screen reader is saying now
+    Polite = 0,
+    // At once: it cuts off what the screen reader is saying
+    Assertive = 1
+}
+
+// The answer to a yes / no question. Unknown is -1, so "if (settings.reduce_motion)" is only true for On
+[global, bind = typed_gml]
+enum AccessibilityState : int32
+{
+    Unknown = -1,
+    Off = 0,
+    On = 1
+}
+
+// What an element is: the screen reader says it after the label ("Play, button")
+[global, bind = typed_gml]
+enum AccessibilityRole : int32
+{
+    // Plain text, nothing to press
+    Text = 0,
+    Heading = 1,
+    Button = 2,
+    // On or off: set it with accessibility_element_set_checked
+    CheckBox = 3,
+    // One of a group: set it with accessibility_element_set_checked
+    RadioButton = 4,
+    // Has a value between two ends: accessibility_element_set_range
+    Slider = 5,
+    // A progress or health bar: like a slider, but the player cannot change it
+    ProgressBar = 6,
+    Image = 7,
+    MenuItem = 8,
+    Tab = 9
+}
+
+// What the player did to an element with the screen reader. The first argument of the elements callback
+[global, bind = typed_gml]
+enum AccessibilityAction : int32
+{
+    // The screen reader moved to the element. Move your own highlight there
+    Focus = 0,
+    // Press it
+    Activate = 1,
+    // Slider: one step up
+    Increment = 2,
+    // Slider: one step down
+    Decrement = 3
+}
+
+// What happened to a text that accessibility_tts_speak speaks. The first argument of its callback
+[global, bind = typed_gml]
+enum AccessibilityTtsEvent : int32
+{
+    // It starts to sound
+    Started = 0,
+    // It gets to a word: position and length are given, counted in characters from 1, as in string_copy
+    Word = 1,
+    // Last event: it was spoken to the end
+    Finished = 2,
+    // Last event: it was stopped before the end (accessibility_tts_stop, or an interrupting text)
+    Stopped = 3,
+    // Last event: the system could not speak it
+    Failed = 4
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Structs
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The player's settings: accessibility_get_settings() and the callback of accessibility_settings_listen().
+// Every field but text_scale, reader_name and simulated is an AccessibilityState
+[global]
+class `[[AccessibilitySettings]]` prototype Object
+{
+    // A screen reader is running. Always Unknown in a browser: browsers do not tell, on purpose
+    [field] property screen_reader : int32 { get; set; }
+    // "Narrator", "NVDA", "JAWS", "VoiceOver", "TalkBack", "Orca"... or "" when unknown
+    [field] property reader_name : string { get; set; }
+    // The player asked for less movement: no screen shake, parallax or big zooms
+    [field] property reduce_motion : int32 { get; set; }
+    [field] property high_contrast : int32 { get; set; }
+    [field] property reduce_transparency : int32 { get; set; }
+    // The system shows all colours inverted
+    [field] property invert_colors : int32 { get; set; }
+    // A colour filter for colour blindness, or grey scale, or "differentiate without colour"
+    [field] property color_help : int32 { get; set; }
+    [field] property bold_text : int32 { get; set; }
+    // The player wants captions (or, on Windows, to see what others hear)
+    [field] property captions : int32 { get; set; }
+    // Left and right sound are mixed: do not rely on where a sound comes from
+    [field] property mono_audio : int32 { get; set; }
+    // The system uses dark colours
+    [field] property dark_mode : int32 { get; set; }
+    // How big the player wants text: 1 = normal, 1.5 = half as big again. -1 = unknown
+    [field] property text_scale : real { get; set; }
+    // At least one value comes from accessibility_simulate_setting
+    [field] property simulated : bool { get; set; }
+}
+
+// One voice of the system
+[global]
+class `[[AccessibilityVoice]]` prototype Object
+{
+    // For accessibility_tts_set_voice. The same voice keeps its id on one device; other devices have other ids
+    [field] property id : string { get; set; }
+    [field] property name : string { get; set; }
+    // Language and country: "en-US", "es-ES". Can be "" when the voice does not tell
+    [field] property language : string { get; set; }
+    // The system would use this voice when none is set
+    [field] property is_default : bool { get; set; }
+    // The voice needs the internet
+    [field] property online : bool { get; set; }
+}
+
+// The answer of accessibility_tts_get_voices()
+[global]
+class `[[AccessibilityVoices]]` prototype Object
+{
+    // false when there is no voice, or no speech service
+    [field] property success : bool { get; set; }
+    [field, type_hint = `AccessibilityVoice[]`] property voices : gmval { get; set; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+// "GMAccessibility 1.0.0 (Windows)"
+[global, bind = typed_gml]
+function accessibility_get_version() : string;
+
+// Stops all speech, removes the elements and drops the callbacks. Runs by itself when the game ends. Any function may be called again after it
+[global, bind = typed_gml]
+function accessibility_shutdown() : unit;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Screen reader
+// ---------------------------------------------------------------------------------------------------------------------
+
+// true when a screen reader is known to run. Always false in a browser, which does not tell
+[global, bind = typed_gml]
+function accessibility_screen_reader_active() : bool;
+
+// The screen reader's name, or ""
+[global, bind = typed_gml]
+function accessibility_screen_reader_name() : string;
+
+// Gives a text to the running screen reader, which speaks it (or shows it on a braille display) with the player's own voice and speed.
+// Answers AccessibilityError.NoScreenReader when none runs. In a browser the text is always handed over, because nobody can know
+[global, bind = typed_gml]
+function accessibility_announce(text : string, priority : int32) : int32;
+
+// Asks the screen reader to be quiet now. Unsupported on Linux and in browsers
+[global, bind = typed_gml]
+function accessibility_announce_stop() : int32;
+
+// The short way: to the screen reader when one runs, otherwise spoken with the system's voice. interrupt: at once, or after what is being said
+[global, bind = typed_gml]
+function accessibility_say(text : string, interrupt : bool) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml, type_hint = AccessibilitySettings]
+function accessibility_get_settings() : gmval;
+
+// callback(settings) is called once right away, and then each time the player changes a setting. One listener: listening again replaces it
+[global, bind = typed_gml]
+function accessibility_settings_listen(callback : func) : int32;
+[global, bind = typed_gml]
+function accessibility_settings_unlisten() : unit;
+
+// For tests: makes a field of AccessibilitySettings, by its name, report a made-up value on every platform. text_scale takes 0.5 to 5, the others
+// an AccessibilityState. "screen_reader" only changes what the settings say, not where announcements go
+[global, bind = typed_gml]
+function accessibility_simulate_setting(name : string, value : real) : int32;
+[global, bind = typed_gml]
+function accessibility_simulate_clear() : unit;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Text to speech with the system's voices
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Asks for the list of voices. callback(voices : AccessibilityVoices) is called exactly once, a little later
+[global, bind = typed_gml]
+function accessibility_tts_get_voices(callback : func) : int32;
+
+// Speaks a text after the ones that wait, or at once (interrupt = true stops those first).
+// Returns the text's number (1 or more), or an AccessibilityError below 0.
+// callback(event, utterance, position, length), or undefined: any number of Started and Word events, then exactly one Finished, Stopped or Failed
+[global, bind = typed_gml]
+function accessibility_tts_speak(text : string, interrupt : bool, [type_hint = `func?`] callback : gmval) : int32;
+
+// Stops the current text and forgets the waiting ones
+[global, bind = typed_gml]
+function accessibility_tts_stop() : int32;
+
+// Unsupported on Android and Linux
+[global, bind = typed_gml]
+function accessibility_tts_pause() : int32;
+[global, bind = typed_gml]
+function accessibility_tts_resume() : int32;
+
+// true while a text is spoken or waits
+[global, bind = typed_gml]
+function accessibility_tts_is_speaking() : bool;
+
+// For the texts after it. "" goes back to the system's own choice. An id that does not exist is only noticed when a text is spoken: then the
+// system's own choice speaks
+[global, bind = typed_gml]
+function accessibility_tts_set_voice(id : string) : int32;
+
+// 1 = normal speed, 0.5 = half, up to 4 = four times. The system may stop earlier
+[global, bind = typed_gml]
+function accessibility_tts_set_rate(rate : real) : int32;
+
+// 1 = normal, 0.5 = low, 2 = high
+[global, bind = typed_gml]
+function accessibility_tts_set_pitch(pitch : real) : int32;
+
+// 0 = silent, 1 = full
+[global, bind = typed_gml]
+function accessibility_tts_set_volume(volume : real) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Elements: what the game draws, told to the screen reader
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Adds an element after the others (the order is the reading order). Returns its number, 1 or more, or an AccessibilityError below 0
+[global, bind = typed_gml]
+function accessibility_element_add(role : int32, label : string) : int32;
+[global, bind = typed_gml]
+function accessibility_element_remove(element : int32) : int32;
+[global, bind = typed_gml]
+function accessibility_element_clear() : unit;
+[global, bind = typed_gml]
+function accessibility_element_exists(element : int32) : bool;
+[global, bind = typed_gml]
+function accessibility_element_count() : int32;
+
+// The size of the coordinates that accessibility_element_set_rect uses, laid over the whole window: give your GUI layer's size.
+// keep_aspect: true = as GameMaker draws with "keep aspect ratio" (its default): in the middle, with bars at the sides when the window has another
+// shape. false = stretched over the window. 0, 0 (the start) = the window's own pixels
+[global, bind = typed_gml]
+function accessibility_element_set_space(width : real, height : real, keep_aspect : bool) : int32;
+
+// Where the element is. Without it the element can still be read, but not touched on a phone
+[global, bind = typed_gml]
+function accessibility_element_set_rect(element : int32, x : real, y : real, width : real, height : real) : int32;
+
+[global, bind = typed_gml]
+function accessibility_element_set_label(element : int32, label : string) : int32;
+
+// A longer explanation, read after the rest: "Starts a new game". "" = none
+[global, bind = typed_gml]
+function accessibility_element_set_hint(element : int32, hint : string) : int32;
+
+// What the element says now: "Easy", "3 of 10 lives". "" = none, or the number of the range
+[global, bind = typed_gml]
+function accessibility_element_set_value(element : int32, value : string) : int32;
+
+// Slider and ProgressBar: the number now, and both ends
+[global, bind = typed_gml]
+function accessibility_element_set_range(element : int32, now : real, minimum : real, maximum : real) : int32;
+
+// A disabled element is read as unavailable and cannot be pressed
+[global, bind = typed_gml]
+function accessibility_element_set_enabled(element : int32, enabled : bool) : int32;
+
+// CheckBox and RadioButton: on or off
+[global, bind = typed_gml]
+function accessibility_element_set_checked(element : int32, checked : bool) : int32;
+
+// MenuItem and Tab: the chosen one
+[global, bind = typed_gml]
+function accessibility_element_set_selected(element : int32, selected : bool) : int32;
+
+// Moves the screen reader to the element, which it then reads. Call it when your own highlight moves. 0 = none
+[global, bind = typed_gml]
+function accessibility_element_focus(element : int32) : int32;
+
+// The element with the focus, or 0
+[global, bind = typed_gml]
+function accessibility_element_get_focus() : int32;
+
+// callback(action, element) when the player does something with the screen reader. One listener: listening again replaces it
+[global, bind = typed_gml]
+function accessibility_element_listen(callback : func) : int32;
+[global, bind = typed_gml]
+function accessibility_element_unlisten() : unit;
+
+// For tests: does what a screen reader would do, on every platform. NotFound, or Failed for a disabled element or an action its role doesn't have
+[global, bind = typed_gml]
+function accessibility_element_simulate(element : int32, action : int32) : int32;
