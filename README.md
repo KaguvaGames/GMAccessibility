@@ -87,6 +87,11 @@ a screen reader read and press a game's menu.
 [GUIDE.md](GUIDE.md): every function. [HANDOFF.md](HANDOFF.md): how it is built and tested.
 `source/GMAccessibility_gml`: the extension and its demo project.
 
+## Support
+
+GMAccessibility is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licence
 
 Free, also in games you sell. Show this line in your game's credits:
