@@ -43,10 +43,12 @@ of checks differs because not every system can do everything.
 | Android 15 emulator | 209 passed, 0 failed | TalkBack: "Play. Button. Starts a new game", "checked. Music. Check box", "70 percent. Volume. Slider", both announcements |
 | Linux (Ubuntu 24.04, X11 window) | 204 passed, 0 failed | Orca: "Play push button. Starts a new game.", "Volume slider 80 percent", both announcements |
 | HTML5 (Edge 1280x720, no window) | 206 passed, 0 failed | none; the browser's accessibility tree, which screen readers read, is right |
+| iPhone 13 (real) | 210 passed, 0 failed | Not tried: VoiceOver was left off |
+| Pixel 9 (real, Android 17) | 209 passed, 0 failed | Not tried: TalkBack was left off |
 
-4096 elements are added in 30 ms (Linux) to 700 ms (Android emulator); moving 200 of them takes 0.2 to 33 ms.
+4096 elements are added in 30 ms (Linux) to 700 ms (Android emulator; 350 ms on the Pixel 9); moving 200 of them takes 0.2 to 33 ms.
 
-**Never tried:** Narrator, NVDA reading the demo aloud, JAWS, a real iPhone or Android phone, TalkBack's own gestures, a screen
+**Never tried:** Narrator, NVDA reading the demo aloud, JAWS, VoiceOver and TalkBack on a real phone, TalkBack's own gestures, a screen
 reader in a browser, other browsers than Edge, braille displays, and people who use a screen reader every day. Ask some of them
 before you promise anything in your game's description.
 

@@ -441,7 +441,11 @@ function tt_speech()
         accessibility_tts_set_pitch(1);
         accessibility_tts_set_voice("no such voice");
         _t.b = accessibility_tts_speak("Still here", false, tt_hear);
-        if (tt_can_speak()) accessibility_tts_set_voice(array_last(_t.voices.voices).id);
+        if (tt_can_speak()) // the last voice that needs no internet: the test sends no text out of the device
+        {
+            var _list = _t.voices.voices;
+            for (var _i = array_length(_list) - 1; _i >= 0; _i--) if (!_list[_i].online) { accessibility_tts_set_voice(_list[_i].id); break; }
+        }
         _t.c = accessibility_tts_speak("Another voice", false, tt_hear);
         accessibility_tts_set_voice("");
     });
