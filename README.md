@@ -30,6 +30,20 @@ accessibility_tts_speak("Once upon a time...", true, function(_event, _utterance
 
 Nothing to install, no accounts, no internet, no third-party library inside.
 
+## When to use it
+
+**A good choice for:**
+
+- Games that blind players should be able to use: screen readers can read and press the menus you draw.
+- Following the player's system settings, such as less motion, high contrast, text size and captions.
+- Reading any text aloud with the voices of the player's device, with no internet and no big download.
+
+**Better with something else:**
+
+- Characters with natural voices that sound the same on every device: GMPiper brings its own voices, but they make the game larger.
+- A few fixed spoken lines: recorded sounds played with audio_play_sound sound better and need no extension.
+- Larger letters, subtitles and other keys: you build those yourself in GameMaker, as this only tells you what the player prefers.
+
 ## Results
 
 The demo's self-test, December 2026. It speaks at volume 0 and checks every function, the events and the word places. The number
