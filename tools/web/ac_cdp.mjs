@@ -10,7 +10,7 @@
 //   {"key": "Enter"}                        a key press
 //   {"tree": "title"}                       the page as screen readers get it
 //   {"until": "text", "timeout": ms}        wait until a console line contains text
-// Writes <outdir>/console.txt. Based on GameNetworkingSockets/tools/html5_check/cdp.mjs.
+// Writes <outdir>/console.txt.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
