@@ -105,13 +105,13 @@ a screen reader read and press a game's menu.
 
 ## Support
 
-GMAccessibility is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMAccessibility is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licence
 
 Free, also in games you sell. Show this line in your game's credits:
 
-    Uses GMAccessibility by Kaguva Games
+    Uses GMAccessibility by Kaguva
 
 See [LICENSE](LICENSE) and [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt).
